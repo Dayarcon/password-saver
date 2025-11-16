@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pass-Save</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <h2>Pass-Save 🔐</h2>
+    
+    <!-- Master Password Setup -->
+    <div id="master-password-setup" class="section" style="display: none;">
+      <h3>Set Master Password</h3>
+      <p class="info-text">Create a master password to encrypt your credentials</p>
+      <div class="form-group">
+        <input type="password" id="new-master-password" placeholder="Enter master password" required>
+      </div>
+      <div class="form-group">
+        <input type="password" id="confirm-master-password" placeholder="Confirm master password" required>
+      </div>
+      <button id="setup-master-btn" class="primary-btn">Set Master Password</button>
+    </div>
+    
+    <!-- Master Password Unlock -->
+    <div id="master-password-unlock" class="section" style="display: none;">
+      <h3>Unlock Pass-Save</h3>
+      <div class="form-group">
+        <input type="password" id="unlock-master-password" placeholder="Enter master password" required>
+      </div>
+      <button id="unlock-btn" class="primary-btn">Unlock</button>
+    </div>
+    
+    <!-- Main Interface -->
+    <div id="main-interface" style="display: none;">
+      <!-- Drive Connection -->
+      <div class="drive-section">
+        <button id="drive-connect-btn" class="secondary-btn">🔗 Connect Google Drive</button>
+        <button id="drive-disconnect-btn" class="secondary-btn" style="display: none;">✓ Drive Connected</button>
+        <button id="settings-btn" class="icon-btn" title="Settings">⚙️</button>
+      </div>
+      
+      <!-- Add Credential Form -->
+      <form id="credential-form">
+        <div class="form-group">
+          <label for="site">Website URL</label>
+          <input type="text" id="site" name="site" placeholder="https://example.com" required>
+        </div>
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" placeholder="Enter username" required>
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="password-input-wrapper">
+            <input type="password" id="password" name="password" placeholder="Enter password" required>
+            <button type="button" id="generate-password-btn" class="generate-btn" title="Generate Password">🎲</button>
+          </div>
+          <!-- Password Strength Meter -->
+          <div id="password-strength" class="password-strength" style="display: none;">
+            <div class="strength-bar">
+              <div id="strength-bar-fill" class="strength-bar-fill"></div>
+            </div>
+            <div class="strength-info">
+              <span id="strength-label" class="strength-label">None</span>
+              <span id="strength-entropy" class="strength-entropy"></span>
+            </div>
+            <ul id="strength-feedback" class="strength-feedback"></ul>
+          </div>
+        </div>
+        <button type="submit" class="save-btn">💾 Save Credential</button>
+      </form>
+      
+      <!-- Saved Credentials List -->
+      <div class="credentials-section">
+        <div class="credentials-header">
+          <h3>Saved Credentials <span id="credential-count">(0)</span></h3>
+          <!-- Search Bar -->
+          <div class="search-box">
+            <input type="text" id="credentials-search" placeholder="🔍 Search credentials..." class="search-input">
+          </div>
+        </div>
+        <div id="credentials-list" class="credentials-list"></div>
+      </div>
+    </div>
+    
+  <div id="message" class="message"></div>
+  
+  <!-- Password Generator Modal -->
+  <div id="password-generator-modal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>🎲 Password Generator</h3>
+        <button class="modal-close" id="close-generator-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="generator-options">
+          <div class="option-row">
+            <label>Length: <span id="gen-length-value">16</span></label>
+            <input type="range" id="gen-length" min="8" max="32" value="16" class="slider">
+          </div>
+          <div class="option-row">
+            <label>
+              <input type="checkbox" id="gen-uppercase" checked>
+              Uppercase (A-Z)
+            </label>
+          </div>
+          <div class="option-row">
+            <label>
+              <input type="checkbox" id="gen-lowercase" checked>
+              Lowercase (a-z)
+            </label>
+          </div>
+          <div class="option-row">
+            <label>
+              <input type="checkbox" id="gen-numbers" checked>
+              Numbers (0-9)
+            </label>
+          </div>
+          <div class="option-row">
+            <label>
+              <input type="checkbox" id="gen-symbols" checked>
+              Symbols (!@#$%^&*)
+            </label>
+          </div>
+          <div class="option-row">
+            <label>
+              <input type="checkbox" id="gen-exclude-similar" checked>
+              Exclude similar (O,0,l,1,I)
+            </label>
+          </div>
+        </div>
+        
+        <div class="generated-password">
+          <input type="text" id="generated-password-display" readonly class="generated-password-input">
+          <button id="copy-generated-btn" class="secondary-btn">📋 Copy</button>
+        </div>
+        
+        <div class="generator-actions">
+          <button id="regenerate-btn" class="secondary-btn">🔄 Regenerate</button>
+          <button id="use-password-btn" class="primary-btn">Use This Password</button>
+        </div>
+        
+        <div class="generator-tabs">
+          <button class="tab-btn active" data-tab="password">Password</button>
+          <button class="tab-btn" data-tab="passphrase">Passphrase</button>
+        </div>
+        
+        <div id="passphrase-options" class="passphrase-options" style="display: none;">
+          <div class="option-row">
+            <label>Word Count: <span id="gen-word-count-value">4</span></label>
+            <input type="range" id="gen-word-count" min="3" max="6" value="4" class="slider">
+          </div>
+          <div class="option-row">
+            <label>
+              <input type="checkbox" id="gen-capitalize" checked>
+              Capitalize Words
+            </label>
+          </div>
+          <div class="option-row">
+            <label>
+              <input type="checkbox" id="gen-include-number" checked>
+              Include Number
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

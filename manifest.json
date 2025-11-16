@@ -1,0 +1,48 @@
+{
+  "manifest_version": 3,
+  "name": "Pass-Save",
+  "description": "A secure, encrypted password manager with Google Drive sync, auto-capture, and breach detection",
+  "version": "1.1.0",
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "permissions": [
+    "storage",
+    "scripting",
+    "activeTab",
+    "identity",
+    "notifications"
+  ],
+  "oauth2": {
+    "client_id": "66493933765-7fna18bhtklhf0f0t51plhkao5krpqb9.apps.googleusercontent.com",
+    "scopes": [
+      "https://www.googleapis.com/auth/drive.file"
+    ]
+  },
+  "host_permissions": [
+    "https://www.googleapis.com/*",
+    "https://api.pwnedpasswords.com/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; connect-src 'self' https://www.googleapis.com https://api.pwnedpasswords.com https://accounts.google.com"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"]
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

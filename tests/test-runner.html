@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pass-Save Test Runner</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        #output {
+            background: #f8f9fa;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            min-height: 200px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+            overflow-x: auto;
+        }
+        
+        .pass {
+            color: #28a745;
+        }
+        
+        .fail {
+            color: #dc3545;
+        }
+        
+        .summary {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e8f4f8;
+            border-left: 4px solid #667eea;
+            border-radius: 4px;
+        }
+        
+        .warning {
+            background: #fff3cd;
+            border-left-color: #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Pass-Save Test Runner</h1>
+        <p class="subtitle">Cryptographic function test suite</p>
+        
+        <div class="warning">
+            <strong>⚠️ Note:</strong> This test runner is for development purposes only.
+            Make sure all files are loaded correctly before running tests.
+        </div>
+        
+        <button id="run-tests" onclick="runAllTests()">Run All Tests</button>
+        <button id="clear-output" onclick="clearOutput()">Clear Output</button>
+        
+        <div id="output">Tests not run yet. Click "Run All Tests" to begin.</div>
+    </div>
+
+    <script type="module">
+        import { runTests } from './crypto.test.js';
+        
+        window.runAllTests = async function() {
+            const button = document.getElementById('run-tests');
+            const output = document.getElementById('output');
+            
+            button.disabled = true;
+            output.textContent = 'Running tests...\n\n';
+            
+            // Capture console output
+            const originalLog = console.log;
+            const originalError = console.error;
+            const logs = [];
+            
+            console.log = (...args) => {
+                const message = args.join(' ');
+                logs.push(message);
+                output.textContent += message + '\n';
+            };
+            
+            console.error = (...args) => {
+                const message = args.join(' ');
+                logs.push(message);
+                output.textContent += message + '\n';
+            };
+            
+            try {
+                const results = await runTests();
+                
+                // Show summary
+                const summary = document.createElement('div');
+                summary.className = 'summary';
+                summary.innerHTML = `
+                    <h3>Test Summary</h3>
+                    <p><strong>Total Tests:</strong> ${results.passed + results.failed}</p>
+                    <p class="pass"><strong>✓ Passed:</strong> ${results.passed}</p>
+                    <p class="fail"><strong>✗ Failed:</strong> ${results.failed}</p>
+                `;
+                
+                const container = document.querySelector('.container');
+                const existingSummary = container.querySelector('.summary');
+                if (existingSummary) {
+                    existingSummary.remove();
+                }
+                container.appendChild(summary);
+                
+            } catch (error) {
+                output.textContent += '\n\n❌ Test suite error: ' + error.message;
+                console.error('Test suite error:', error);
+            } finally {
+                // Restore console
+                console.log = originalLog;
+                console.error = originalError;
+                
+                button.disabled = false;
+            }
+        };
+        
+        window.clearOutput = function() {
+            document.getElementById('output').textContent = 'Tests not run yet. Click "Run All Tests" to begin.';
+            const summary = document.querySelector('.summary');
+            if (summary) {
+                summary.remove();
+            }
+        };
+        
+        // Auto-run tests if requested via URL parameter
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('autorun') === 'true') {
+            setTimeout(() => window.runAllTests(), 500);
+        }
+    </script>
+</body>
+</html>

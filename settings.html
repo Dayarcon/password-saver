@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pass-Save Settings</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+    }
+    
+    h1 {
+      color: #1e293b;
+      margin-bottom: 10px;
+    }
+    
+    .subtitle {
+      color: #64748b;
+      margin-bottom: 30px;
+    }
+    
+    .section {
+      margin-bottom: 30px;
+      padding: 20px;
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+    
+    .section h2 {
+      font-size: 18px;
+      color: #334155;
+      margin-bottom: 15px;
+    }
+    
+    .setting-item {
+      margin-bottom: 15px;
+    }
+    
+    .setting-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      color: #475569;
+      margin-bottom: 8px;
+    }
+    
+    input[type="password"],
+    input[type="text"] {
+      width: 100%;
+      max-width: 400px;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    
+    input:focus {
+      outline: none;
+      border-color: #2563eb;
+    }
+    
+    button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .primary-btn {
+      background-color: #2563eb;
+      color: white;
+    }
+    
+    .primary-btn:hover {
+      background-color: #1d4ed8;
+    }
+    
+    .danger-btn {
+      background-color: #ef4444;
+      color: white;
+    }
+    
+    .danger-btn:hover {
+      background-color: #dc2626;
+    }
+    
+    .secondary-btn {
+      background-color: #f1f5f9;
+      color: #475569;
+    }
+    
+    .secondary-btn:hover {
+      background-color: #e2e8f0;
+    }
+    
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    
+    .credentials-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    
+    .credentials-table th,
+    .credentials-table td {
+      text-align: left;
+      padding: 12px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .credentials-table th {
+      background-color: #f1f5f9;
+      font-weight: 600;
+      color: #475569;
+      font-size: 13px;
+    }
+    
+    .credentials-table td {
+      font-size: 14px;
+      color: #64748b;
+    }
+    
+    .password-cell {
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+    }
+    
+    .action-cell {
+      text-align: right;
+    }
+    
+    .action-cell button {
+      padding: 6px 12px;
+      font-size: 12px;
+      margin-left: 5px;
+    }
+    
+    .message {
+      padding: 12px;
+      border-radius: 6px;
+      margin-bottom: 20px;
+      display: none;
+    }
+    
+    .message.success {
+      background-color: #d1fae5;
+      color: #065f46;
+      border: 1px solid #10b981;
+    }
+    
+    .message.error {
+      background-color: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #ef4444;
+    }
+    
+    .message.info {
+      background-color: #dbeafe;
+      color: #1e40af;
+      border: 1px solid #3b82f6;
+    }
+    
+    .message.warning {
+      background-color: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+    }
+    
+    .unlock-screen {
+      text-align: center;
+      padding: 40px 0;
+    }
+    
+    .unlock-screen h2 {
+      margin-bottom: 20px;
+      color: #334155;
+    }
+    
+    #main-content {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="message" class="message"></div>
+    
+    <!-- Unlock Screen -->
+    <div id="unlock-screen" class="unlock-screen">
+      <h2>🔐 Unlock Settings</h2>
+      <div class="setting-item">
+        <input type="password" id="unlock-password" placeholder="Enter master password">
+      </div>
+      <button class="primary-btn" id="unlock-btn">Unlock</button>
+    </div>
+    
+    <!-- Main Content -->
+    <div id="main-content">
+      <h1>⚙️ Pass-Save Settings</h1>
+      <p class="subtitle">Manage your credentials and security settings</p>
+      
+      <!-- Master Password Section -->
+      <div class="section">
+        <h2>🔑 Change Master Password</h2>
+        <div class="setting-item">
+          <label class="setting-label">Current Master Password</label>
+          <input type="password" id="current-master" placeholder="Enter current password">
+        </div>
+        <div class="setting-item">
+          <label class="setting-label">New Master Password</label>
+          <input type="password" id="new-master" placeholder="Enter new password (min 8 chars)">
+        </div>
+        <div class="setting-item">
+          <label class="setting-label">Confirm New Password</label>
+          <input type="password" id="confirm-master" placeholder="Confirm new password">
+        </div>
+        <button class="primary-btn" id="change-master-btn">Change Password</button>
+      </div>
+      
+      <!-- Google Drive Section -->
+      <div class="section">
+        <h2>☁️ Google Drive Sync</h2>
+        <p class="setting-label" style="margin-bottom: 10px;">Sync your encrypted credentials to Google Drive</p>
+        <div class="button-group">
+          <button class="primary-btn" id="connect-drive-btn" style="display: none;">Connect Drive</button>
+          <button class="primary-btn" id="reconnect-drive-btn" style="display: none;">Reconnect Drive</button>
+          <button class="secondary-btn" id="sync-from-drive-btn" style="display: none;">Sync from Drive</button>
+          <button class="danger-btn" id="disconnect-drive-btn" style="display: none;">Disconnect Drive</button>
+        </div>
+      </div>
+      
+      <!-- Export/Import Section -->
+      <div class="section">
+        <h2>📦 Export / Import</h2>
+        <p class="setting-label">Backup or restore your credentials</p>
+        <div class="button-group">
+          <button class="primary-btn" id="export-btn">Export to CSV</button>
+          <button class="secondary-btn" id="import-btn">Import from CSV</button>
+          <input type="file" id="import-file" accept=".csv" style="display: none;">
+        </div>
+      </div>
+      
+      <!-- View All Credentials -->
+      <div class="section">
+        <h2>📋 All Saved Credentials</h2>
+        <!-- Search Bar -->
+        <div class="setting-item">
+          <input type="text" id="settings-search" placeholder="🔍 Search credentials..." style="max-width: 100%;">
+        </div>
+        <div id="credentials-container">
+          <table class="credentials-table" id="credentials-table">
+            <thead>
+              <tr>
+                <th>Website</th>
+                <th>Username</th>
+                <th>Password</th>
+                <th>Date</th>
+                <th class="action-cell">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="credentials-tbody">
+              <tr>
+                <td colspan="5" style="text-align: center; padding: 30px;">No credentials saved</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+      <!-- Danger Zone -->
+      <div class="section" style="border-color: #fecaca;">
+        <h2>⚠️ Danger Zone</h2>
+        <p class="setting-label">Irreversible actions - use with caution</p>
+        <div class="button-group">
+          <button class="danger-btn" id="clear-all-btn">Clear All Data</button>
+          <button class="danger-btn" id="reset-extension-btn">Reset Extension</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <script type="module" src="settings.js"></script>
+</body>
+</html>
